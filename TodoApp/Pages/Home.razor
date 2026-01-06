@@ -1,0 +1,23 @@
+﻿@page "/"
+@using TodoApp.Components.Shared
+
+<PageTitle>Todo App</PageTitle>
+
+<div class="todo-app">
+    <h1>My Todo List</h1>
+    
+    <TodoInput OnTodoAdded="HandleTodoAdded" />
+    
+    <TodoList @ref="todoListRef" />
+</div>
+
+@code {
+    private TodoList? todoListRef;
+
+    private async Task HandleTodoAdded()
+    {
+        // TodoList will automatically reload via storage events
+        StateHasChanged();
+    }
+}
+

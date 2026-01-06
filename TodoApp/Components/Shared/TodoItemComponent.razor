@@ -1,0 +1,35 @@
+@using MediatR
+@using TodoApp.Commands
+@using TodoApp.Models
+@inject IMediator Mediator
+
+<div class="todo-item @(Todo.IsComplete ? "completed" : "")">
+    <input type="checkbox" 
+           checked="@Todo.IsComplete" 
+           @onchange="ToggleComplete" 
+           class="todo-checkbox" />
+    <span class="todo-description">@Todo.Description</span>
+</div>
+
+@code {
+    [Parameter]
+    public required TodoItem Todo { get; set; }
+
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    private async Task ToggleComplete(ChangeEventArgs e)
+    {
+        try
+        {
+            var isComplete = e.Value as bool? ?? false;
+            await Mediator.Send(new CompleteTodoCommand(Todo.Id, isComplete));
+            await OnChanged.InvokeAsync();
+        }
+        catch (Exception ex)
+        {
+            // Log error or show notification
+            Console.WriteLine($"Error toggling todo: {ex.Message}");
+        }
+    }
+}

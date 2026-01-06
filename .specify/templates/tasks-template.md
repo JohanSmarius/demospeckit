@@ -8,9 +8,9 @@ description: "Task list template for feature implementation"
 **Input**: Design documents from `/specs/[###-feature-name]/`
 **Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
 
-**Tests**: The examples below include test tasks. Tests are OPTIONAL - only include them if explicitly requested in the feature specification.
+**Tests**: All features MUST include test tasks following TDD principles per constitution. Tests are written and approved BEFORE implementation tasks.
 
-**Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
+**Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story. TDD enforced: Tests → Approval → Implementation.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -18,11 +18,13 @@ description: "Task list template for feature implementation"
 - **[Story]**: Which user story this task belongs to (e.g., US1, US2, US3)
 - Include exact file paths in descriptions
 
-## Path Conventions
+## Path Conventions (C# Projects)
 
-- **Single project**: `src/`, `tests/` at repository root
-- **Web app**: `backend/src/`, `frontend/src/`
-- **Mobile**: `api/src/`, `ios/src/` or `android/src/`
+- **Single C# project**: `src/`, `tests/Unit/`, `tests/Integration/` at repository root
+- **Blazor Server**: `src/Components/Pages/`, `src/Components/Shared/`, `tests/ComponentTests/`
+- **Blazor WebAssembly**: `Client/Components/`, `Server/`, `Shared/`, `tests/Client.Tests/`
+- **Multi-project solution**: `src/[Project].Application/`, `tests/[Project].UnitTests/`
+- **CQRS structure**: `src/Commands/`, `src/Queries/` for backend APIs
 - Paths shown below assume single project - adjust based on plan.md structure
 
 <!-- 
@@ -79,21 +81,33 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 1 (OPTIONAL - only if tests requested) ⚠️
+### Tests for User Story 1 (TDD - REQUIRED) ✅
 
-> **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
+> **CRITICAL: Write and get approval for these tests BEFORE implementation tasks**
 
-- [ ] T010 [P] [US1] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T011 [P] [US1] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T010 [P] [US1] Unit test for [CommandHandler] in tests/Unit/Commands/[CommandHandler]Tests.cs
+- [ ] T011 [P] [US1] Unit test for [QueryHandler] in tests/Unit/Queries/[QueryHandler]Tests.cs  
+- [ ] T012 [P] [US1] bUnit test for [Component] in tests/ComponentTests/[Component]Tests.cs (if Blazor)
+- [ ] T013 [P] [US1] Integration test for [API endpoint] in tests/Integration/[Feature]Tests.cs
+- [ ] T014 [US1] Contract test for [external dependency] in tests/Contract/[Dependency]Tests.cs
 
 ### Implementation for User Story 1
 
-- [ ] T012 [P] [US1] Create [Entity1] model in src/models/[entity1].py
-- [ ] T013 [P] [US1] Create [Entity2] model in src/models/[entity2].py
-- [ ] T014 [US1] Implement [Service] in src/services/[service].py (depends on T012, T013)
-- [ ] T015 [US1] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T016 [US1] Add validation and error handling
-- [ ] T017 [US1] Add logging for user story 1 operations
+> **GATE: Tests above MUST be approved and failing before proceeding**
+
+- [ ] T015 [P] [US1] Create [Entity] domain model in src/Models/[Entity].cs
+- [ ] T016 [P] [US1] Create [Component].razor in src/Components/Pages/ or Shared/ (if Blazor)
+- [ ] T017 [P] [US1] Create [Command] CQRS command in src/Commands/[Command].cs
+- [ ] T018 [US1] Create [CommandHandler] in src/Commands/[CommandHandler].cs (depends on T015)
+- [ ] T019 [P] [US1] Create [Query] CQRS query in src/Queries/[Query].cs
+- [ ] T020 [US1] Create [QueryHandler] in src/Queries/[QueryHandler].cs (depends on T015)
+- [ ] T021 [US1] Implement [Service] business logic in src/Services/[Service].cs
+- [ ] T022 [US1] Wire component/controller to handlers via DI
+- [ ] T023 [US1] Add validation using FluentValidation
+- [ ] T024 [US1] Add error handling and logging
+- [ ] T025 [US1] Implement component lifecycle methods (OnInitializedAsync, Dispose) if Blazor
+- [ ] T026 [US1] Verify all tests pass (Green phase)
+- [ ] T027 [US1] Refactor for clean code principles
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
 
@@ -105,17 +119,24 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 2 (OPTIONAL - only if tests requested) ⚠️
+### Tests for User Story 2 (TDD - REQUIRED) ✅
 
-- [ ] T018 [P] [US2] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T019 [P] [US2] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T028 [P] [US2] Unit test for [CommandHandler] in tests/Unit/Commands/[CommandHandler]Tests.cs
+- [ ] T029 [P] [US2] Unit test for [QueryHandler] in tests/Unit/Queries/[QueryHandler]Tests.cs
+- [ ] T030 [P] [US2] bUnit test for [Component] in tests/ComponentTests/[Component]Tests.cs (if Blazor)
+- [ ] T031 [P] [US2] Integration test for [API endpoint] in tests/Integration/[Feature]Tests.cs
 
 ### Implementation for User Story 2
 
-- [ ] T020 [P] [US2] Create [Entity] model in src/models/[entity].py
-- [ ] T021 [US2] Implement [Service] in src/services/[service].py
-- [ ] T022 [US2] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T023 [US2] Integrate with User Story 1 components (if needed)
+> **GATE: Tests above MUST be approved and failing before proceeding**
+
+- [ ] T032 [P] [US2] Create [Entity] domain model in src/Models/[Entity].cs
+- [ ] T033 [P] [US2] Create [Component].razor (if Blazor) or API controller
+- [ ] T034 [P] [US2] Create [Command] CQRS command in src/Commands/[Command].cs
+- [ ] T035 [US2] Create [CommandHandler] in src/Commands/[CommandHandler].cs (depends on T032)
+- [ ] T036 [US2] Implement business logic and wire to UI/API
+- [ ] T037 [US2] Integrate with User Story 1 components (if needed)
+- [ ] T038 [US2] Verify all tests pass and refactor
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
 

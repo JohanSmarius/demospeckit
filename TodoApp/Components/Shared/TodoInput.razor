@@ -1,0 +1,53 @@
+@using MediatR
+@using TodoApp.Commands
+@inject IMediator Mediator
+
+<div class="todo-input-container">
+    <input @bind="newTodoDescription" 
+           @bind:event="oninput"
+           @onkeyup="HandleKeyUp"
+           type="text" 
+           placeholder="What needs to be done?" 
+           class="todo-input" />
+    <button @onclick="AddTodo" class="add-button">Add</button>
+    
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-message">@errorMessage</div>
+    }
+</div>
+
+@code {
+    private string newTodoDescription = string.Empty;
+    private string errorMessage = string.Empty;
+
+    [Parameter]
+    public EventCallback OnTodoAdded { get; set; }
+
+    private async Task AddTodo()
+    {
+        try
+        {
+            errorMessage = string.Empty;
+            await Mediator.Send(new AddTodoCommand(newTodoDescription));
+            newTodoDescription = string.Empty;
+            await OnTodoAdded.InvokeAsync();
+        }
+        catch (TodoApp.Exceptions.ValidationException ex)
+        {
+            errorMessage = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error adding todo: {ex.Message}";
+        }
+    }
+
+    private async Task HandleKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await AddTodo();
+        }
+    }
+}

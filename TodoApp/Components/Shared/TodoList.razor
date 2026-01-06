@@ -1,0 +1,52 @@
+@using MediatR
+@using TodoApp.Models
+@using TodoApp.Queries
+@using Blazored.LocalStorage
+@inject IMediator Mediator
+@inject ILocalStorageService LocalStorage
+@implements IDisposable
+
+<div class="todo-list-container">
+    @if (todos.Count == 0)
+    {
+        <div class="empty-state">No todos yet. Add one above!</div>
+    }
+    else
+    {
+        <div class="todos">
+            @foreach (var todo in todos)
+            {
+                <TodoItemComponent Todo="@todo" OnChanged="LoadTodos" />
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<TodoItem> todos = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTodos();
+        LocalStorage.Changed += OnStorageChanged;
+    }
+
+    private async Task LoadTodos()
+    {
+        todos = (await Mediator.Send(new GetAllTodosQuery())).ToList();
+        StateHasChanged();
+    }
+
+    private async void OnStorageChanged(object? sender, ChangedEventArgs args)
+    {
+        if (args.Key == "todos")
+        {
+            await InvokeAsync(LoadTodos);
+        }
+    }
+
+    public void Dispose()
+    {
+        LocalStorage.Changed -= OnStorageChanged;
+    }
+}
